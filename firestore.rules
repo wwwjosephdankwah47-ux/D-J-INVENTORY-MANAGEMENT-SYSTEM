@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Paste this into Firebase Console → Firestore Database → Rules, then click "Publish".
+//
+// This allows anyone with your Firebase config (anyone who can load the app) to
+// read and write the appState/main document directly. See the security note in
+// README.md — this is fine for an internal tool, not for anything public-facing.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /appState/{document} {
+      allow read, write: if true;
+    }
+  }
+}
