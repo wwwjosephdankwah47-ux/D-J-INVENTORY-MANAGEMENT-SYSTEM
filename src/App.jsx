@@ -135,6 +135,7 @@ export default function StockManagerApp() {
     category: CATEGORIES[0],
     unit: "unit",
     reorderPoint: "40",
+    barcode: "",
   });
   const [transfers, setTransfers] = useState([]);
   const [transferForm, setTransferForm] = useState({
@@ -834,6 +835,7 @@ export default function StockManagerApp() {
       category: CATEGORIES[0],
       unit: "unit",
       reorderPoint: "40",
+      barcode: hasProducts ? products[0].barcode || "" : "",
     });
     setShowIntakeForm(true);
   }
@@ -845,6 +847,7 @@ export default function StockManagerApp() {
       productId,
       costPrice: p ? String(p.cost) : "",
       sellingPrice: p ? String(p.sellingPrice) : "",
+      barcode: p ? p.barcode || "" : "",
     }));
   }
 
@@ -861,7 +864,7 @@ export default function StockManagerApp() {
         id: "p" + idx + "_" + Date.now(),
         sku: "SKU-" + (2000 + idx),
         articleNumber: "ART-" + (50000 + idx),
-        barcode: "",
+        barcode: intakeForm.barcode.trim(),
         name: intakeForm.name.trim(),
         category: intakeForm.category,
         unit: intakeForm.unit,
@@ -882,6 +885,7 @@ export default function StockManagerApp() {
             ...p,
             cost: intakeForm.costPrice !== "" ? costNum : p.cost,
             sellingPrice: intakeForm.sellingPrice !== "" ? sellingNum : p.sellingPrice,
+            barcode: intakeForm.barcode.trim() !== "" ? intakeForm.barcode.trim() : p.barcode,
             stockByWarehouse: {
               ...p.stockByWarehouse,
               [intakeForm.warehouseId]: (p.stockByWarehouse[intakeForm.warehouseId] || 0) + qtyNum,
@@ -1949,19 +1953,30 @@ export default function StockManagerApp() {
                   </div>
 
                   {intakeForm.mode === "existing" ? (
-                    <div>
-                      <label className="text-xs text-stone-500 mb-1 block">Product</label>
-                      <select
-                        value={intakeForm.productId}
-                        onChange={(e) => selectIntakeProduct(e.target.value)}
-                        className="w-full text-sm border border-stone-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-300"
-                      >
-                        {products.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} ({p.sku})
-                          </option>
-                        ))}
-                      </select>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs text-stone-500 mb-1 block">Product</label>
+                        <select
+                          value={intakeForm.productId}
+                          onChange={(e) => selectIntakeProduct(e.target.value)}
+                          className="w-full text-sm border border-stone-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                        >
+                          {products.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name} ({p.sku})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs text-stone-500 mb-1 block">Barcode (optional)</label>
+                        <input
+                          value={intakeForm.barcode}
+                          onChange={(e) => setIntakeForm((prev) => ({ ...prev, barcode: e.target.value }))}
+                          placeholder="Scan it now, or type it, or leave blank"
+                          className="w-full text-sm font-mono border border-stone-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                        />
+                      </div>
                     </div>
                   ) : (
                     <div className="grid grid-cols-3 gap-3">
@@ -2001,6 +2016,15 @@ export default function StockManagerApp() {
                           type="number"
                           value={intakeForm.reorderPoint}
                           onChange={(e) => setIntakeForm((prev) => ({ ...prev, reorderPoint: e.target.value }))}
+                          className="w-full text-sm font-mono border border-stone-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                        />
+                      </div>
+                      <div className="col-span-2">
+                        <label className="text-xs text-stone-500 mb-1 block">Barcode (optional)</label>
+                        <input
+                          value={intakeForm.barcode}
+                          onChange={(e) => setIntakeForm((prev) => ({ ...prev, barcode: e.target.value }))}
+                          placeholder="Scan it now, or type it, or leave blank and add later"
                           className="w-full text-sm font-mono border border-stone-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-300"
                         />
                       </div>
